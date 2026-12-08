@@ -207,7 +207,8 @@ run_nebula = function(sce, formula, cluster_id, method="LN", nthreads = 1){
 # Add dispersion to edgeR, DESeq2
 # in pbDS(), remove design matrix from filterExpr()
 # remotes::install_github("GabrielHoffman/muscat")
-# remotes::install_github("GabrielHoffman/nebula")
+# remotes::install_github("GabrielHoffman/nebula") 
+# needs RcppEigen 0.3, new versio is 0.5
 stopifnot(packageVersion("muscat") == "1.25.4")
 
 
@@ -234,7 +235,7 @@ run_analysis <- function( sce.sim, formula, coefTest, cluster_id, sample_id = as
   # lucida 
   if( "lucida" %in% methods ){
     df.time[["lucida"]] <- system.time({
-    fit.lucida <- lucida(sce.sim, formula, cluster_id, nthreads = nthreads, nReaders=min(nthreads, 8), verbose=FALSE)
+    fit.lucida <- lucida(sce.sim, formula, cluster_id, nthreads = nthreads, verbose=FALSE)
     })
 
     # merge with expression magnitude information
@@ -255,7 +256,7 @@ run_analysis <- function( sce.sim, formula, coefTest, cluster_id, sample_id = as
   if( "lucida [1 step]" %in% methods ){
 
     df.time[["lucida [1 step]"]] <- system.time({
-    fit.lucida1 <- lucida(sce.sim, formula, cluster_id, shrinkDispersion=FALSE, nthreads = nthreads, nReaders=min(nthreads, 8), verbose=FALSE)
+    fit.lucida1 <- lucida(sce.sim, formula, cluster_id, shrinkDispersion=FALSE, nthreads = nthreads, verbose=FALSE)
     })
 
     df <- bind_rows(df,

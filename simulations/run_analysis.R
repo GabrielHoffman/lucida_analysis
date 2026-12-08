@@ -3,7 +3,7 @@
 library(getopt)
 
 spec <- matrix(c(
-  'h5ad',       'i', 1, "character",
+  'file',       'i', 1, "character",
   'formula',    'f', 1, "character",
   "coefTest",   't', 1, "character",
   'cluster_id', 'c', 1, "character",
@@ -27,21 +27,24 @@ library(arrow)
 source("/hpc/users/hoffmg01/work/lucida_analysis/simulations/de_methods.R")
 
 # read data
-message("Read H5AD...")
+message("Read file")
 
-# files <- unlist(strsplit(opt$h5ad, ","))
-# sce.sim <- lapply(files, readH5AD)
-
-sce.sim <- readH5AD( opt$h5ad )
+if( grepl("\\.h5ad$", opt$file ) ){
+  sce.sim <- readH5AD( opt$file )
+}else if( grepl("\\.zarr$", opt$file ) ){
+  sce.sim <- readZarr( opt$file, verbose=TRUE, ncores=opt$nthreads )
+}else{
+  stop("File extension issue: ", opt$file)
+}
 
 # read metadata
-pattern <- opt$h5ad %>%
+pattern <- opt$file %>%
         basename %>%
         gsub("^sim_", "metadata_", .) %>%
-        gsub("recode.h5ad", ".*.RDS", .)
+        gsub("recode\\.(h5ad|zarr)$", ".*.RDS", .)
 
 files <- dir(
-  path = dirname(opt$h5ad), 
+  path = dirname(opt$file), 
   pattern = pattern, 
   full.names =  TRUE)
 
@@ -73,7 +76,7 @@ res <- run_analysis(sce.sim,
       nthreads = opt$nthreads)
 
 # Get sim params
-file <- gsub("_recode.h5ad$", ".info.RDS", opt$h5ad)
+file <- gsub("_recode.(h5ad|zarr)$", ".info.RDS", opt$file)
 params <- readRDS(file)
 
 # identifier for this simulation
