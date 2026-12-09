@@ -77,9 +77,9 @@ thm = theme_classic(15) +
 
 # Lucida analysis
 ```{r load, cache=FALSE}
-file = "/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/Yazar_Science_2022/1k1k_sort_CSC_lzf.h5ad"
-# file = "~/Downloads/1k1k_sort_CSC_lzf.h5ad"
-sce = readH5AD(file)
+# file = "~/Downloads/1k1k_csc.zarr"
+file = "/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/Yazar_Science_2022/1k1k_sort_CSC.zarr"
+sce = readZarr(file)
 
 # filter to include only cell types with 1k observations
 tab = table(sce$cell_type)
@@ -125,7 +125,7 @@ fig1 | fig2
 
 ```{r lucida}
 fit = lucida(sce, ~ age + sex + (1|donor_id), 
-  cluster_id = "cell_type", nReaders=6)
+  cluster_id = "cell_type")
 ```
 
 ## Plots
