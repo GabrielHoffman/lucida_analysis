@@ -31,9 +31,9 @@ sce$subclass = droplevels(sce$subclass)
 
 CTs = c("EN_L6_CT", "IN_SST", "Astro", "Oligo")
 
-n_donors_array = c(4, 6, 8, 10, 12, 16, 20, 25, 50, 100, 250, 400, 500, 700, 1000)
+n_donors_array = c(4, 6, 8, 10, 12, 16, 20, 25, 40, 50, 60, 100, 250, 400, 500, 750, 1000)
 
-res = lapply(n_donors_array, function(n_donors){
+res = mclapply(n_donors_array, function(n_donors){
 
   message(n_donors)
   sce2 = sce[,sce$subclass %in% CTs]
@@ -83,12 +83,12 @@ DIR=/hpc/users/hoffmg01/work/lucida_analysis/simulations/
 # testing
 NREPS=10
 # NSAMPLES="250 500 750 1000" 
-NSAMPLES="15 25 50 100" 
+NSAMPLES="25 60 100" # 250"   500" 750 1000" 
 NMAX=1000
 LSF="1" # libScaleFactors
 # LOGFC=0.07 # large N
-LOGFC=.2 # small N
-# LOGFC=0
+# LOGFC=.2 # small N
+LOGFC=0
 COVARIATES="'Age + Sex + PMI + percent_mito'"
 OUTFOLDER=/sc/arion/scratch/hoffmg01/sims/PsychAD/constant/$(echo $NSAMPLES | tr ' ' '_')_${LOGFC}
 
@@ -104,7 +104,7 @@ do
 for i in $(seq 1 1 $NREPS)
 do
   FIT=$DIR/fits/PsychAD/test_lucida_fit_${NMAX}_mito2.RDS
-  DATA=$DIR/fits//PsychAD/test_lucida_fit_data_${N}.RDS
+  DATA=$DIR/fits/PsychAD/test_lucida_fit_data_${N}.RDS
   ID=${N}_${libScaleFactor}_${i}
   echo "$DIR/create_dataset.R --fit $FIT --data $DATA --subject SubID --covariates $COVARIATES --seed $i --logFC $LOGFC --pDE 0.05 --libScaleFactor ${libScaleFactor} --output $OUTFOLDER/sim_${ID}.h5ad" >> $OUTFOLDER/script_sim.sh
 done
@@ -171,8 +171,8 @@ do
 # for CT in "${CELLTYPES[@]}"; do
   ID=${N}_${libScaleFactor}_${i} #_${CT}
   FILE=$OUTFOLDER/sim_${ID}.h5ad
-  OUT=$OUTFOLDER/sim_${ID}_recode.h5ad
-  echo "$SRC --input $FILE --sortBy subclass,SubID --format CSC --compression lzf --out $OUT " >> $OUTFOLDER/script_recode.sh
+  OUT=$OUTFOLDER/sim_${ID}_recode.zarr
+  echo "$SRC --input $FILE --sortBy subclass,SubID --format CSC --out $OUT " >> $OUTFOLDER/script_recode.sh
 # done
 done
 done

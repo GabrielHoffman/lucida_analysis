@@ -52,6 +52,9 @@ if( nchar(opt$covariates) > 0 ){
 }
 formula <- as.formula(formula)
 
+# subset covariates to those needed
+vs <- c("libSize", "Dx", "class", "subclass", all.vars(formula))
+data <- data[,vs]
 
 # for each cell type
 for( CT in names(fit) ){
