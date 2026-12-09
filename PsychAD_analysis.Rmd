@@ -45,10 +45,28 @@ do
 done
 
 
+for FILE in $(ls /sc/arion/projects/psychAD/NPS-AD/freeze2_rc/h5ad_final/*_2024-02*)
+do
+  OUTFILE=$OUT/$(basename $FILE .h5ad)_sort_CSC.zarr
+  recode_h5ad --input $FILE --sortBy class,subclass,subtype,Channel,SubID --format CSC --zarrFormat 3 --out $OUTFILE
+done
+
+
+
+
 
 saveRDS(fit, file="/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/psychAD/fit.RDS")
 saveRDS(fit.null, file="/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/psychAD/fit.null.RDS")
 
+
+
+# Set string "NA" to NA values to exclude
+sce$c36x[sce$c36x == "NA"] <- NA
+
+# set Control to be baseline
+sce$c36x = factor(sce$c36x, c("Control", "BD", "NA"))
+
+form = ~ c36x + Age + Sex + PMI + Brain_bank + (1|SubID) + percent_mito + mito_ribo + mito_genes + ribo_genes + log(n_genes)
 
 --->
 
@@ -82,8 +100,11 @@ thm = theme_classic() +
 
 # Lucida analysis
 ```{r load, cache=FALSE}
-file = "/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/psychAD/FULL_2024-02-01_18_49_sort_CSC_lzf.h5ad"
-sce = readH5AD(file)
+# file = "/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/psychAD/FULL_2024-02-01_18_49_sort_CSC_lzf.h5ad"
+# sce = readH5AD(file)
+
+file = "/sc/arion/projects/CommonMind/hoffman/scRNAseq_data/psychAD/FULL_2024-02-01_18_49_sort_CSC.zarr"
+sce = readZarr(file, verbose=TRUE, ncores=16)
 
 # Set string "NA" to NA values to exclude
 sce$c11x[sce$c11x == "NA"] <- NA
@@ -131,7 +152,7 @@ fig1 | fig2
 # fit full model for differential expression
 form = ~ c11x + Age + Sex + PMI + Brain_bank + (1|SubID) + percent_mito + mito_ribo + mito_genes + ribo_genes + log(n_genes)
 
-fit = lucida(sce, form, cluster_id = "class", nReaders=8)
+fit = lucida(sce, form, cluster_id = "class")
 
 vp <- varpart(fit)
 ```
