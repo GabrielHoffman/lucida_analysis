@@ -33,6 +33,7 @@ if( grepl("\\.h5ad$", opt$file ) ){
   sce.sim <- readH5AD( opt$file )
 }else if( grepl("\\.zarr$", opt$file ) ){
   sce.sim <- readZarr( opt$file, verbose=TRUE, ncores=opt$nthreads )
+  colData(sce.sim) <- DataFrame(as.data.frame(colData(sce.sim)))
 }else{
   stop("File extension issue: ", opt$file)
 }
