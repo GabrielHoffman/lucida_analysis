@@ -113,13 +113,15 @@ df = mclapply(files, function(file){
   open_dataset(file) %>%
   collect %>%
   mutate(libScaleFactor = get_idx(simID, 3),
-        N = get_idx(simID, 6)) 
+        N = get_idx(simID, 6)) %>%
+  mutate(libScaleFactor = as.integer(libScaleFactor))%>%
+  mutate(N = as.integer(N)) %>%
+  mutate(Method = gsub("nebula_HL", "nebula (HL)", Method))
 }, mc.cores=24) %>%
   bind_rows %>%
-  mutate(libScaleFactor = factor(as.numeric(libScaleFactor))) %>%
-  mutate(N = factor(as.numeric(N))) %>%
+  mutate(libScaleFactor = factor(libScaleFactor)) %>%
+  mutate(N = factor(N)) %>%
   mutate(cluster_id = factor(cluster_id, CTs)) %>%
-  mutate(Method = gsub("nebula_HL", "nebula (HL)", Method)) %>%
   mutate(Method = factor(Method, names(colorMethods)))
 
 # keep only genes included in each result,
