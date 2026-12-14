@@ -415,7 +415,7 @@ run_analysis <- function( sce.sim, formula, coefTest, cluster_id, sample_id = as
     i <- match(paste(info$id, info[[cluster_id]]),
               paste(sce.pb$id, sce.pb[[cluster_id]]))
 
-    colData(sce.pb) <- DataFrame(info)
+    colData(sce.pb)[i,] <- DataFrame(info)
 
     # coefID <- paste0(x1, levels(factor(colData(sce.pb)[[x1]]))[2])
 
