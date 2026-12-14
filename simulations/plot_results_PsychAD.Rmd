@@ -76,6 +76,7 @@ library(scattermore)
 library(PRROC)
 library(parallel)
 library(cowplot)
+library(multidplyr)
 
 thm = theme_classic(15) +
     theme(aspect.ratio = 1, 
@@ -464,25 +465,42 @@ df %>%
 
 # cl = parallel::makeCluster(12)
 
-aupr <- function(status, score, R=25){
+aupr <- function(status, score, R=10){
 
-  res <- .aupr(data.frame(status, score))
+  df.scores = data.frame(status, score)
 
-  data.frame(t(res))
+  res <- .aupr(df.scores)
 
-  boot.res <- boot::boot(data.frame(status, score), statistic = .aupr, R=R)#, parallel="snow", cl = cl)
+  if( R > 0 ){
+    boot.res <- boot::boot(df.scores, statistic = .aupr, R=R)#, parallel="snow", cl = cl)
 
-  se <- apply(boot.res$t, 2, sd)
-  names(se) = c('AUPR.se', 'AUPR.rand.se', 'F1.max.se' )
+    se <- apply(boot.res$t, 2, sd)
+  }else{
+    se = c(0, 0, 0)
+  }
+  names(se) = c('AUPR.se', 'AUPR.rand.se', 'F1.max.se')
 
   data.frame(t(c(res, se)))
 }
 
+# Single thread
+# df_perf = df %>% 
+#   group_by(Method, cluster_id, libScaleFactor, N) %>%
+#   summarize(aupr(b.true, -log10(P.Value), R=10))
+
+# Parallel
+cluster <- new_cluster(12)
+cluster_library(cluster, c("dplyr", "boot", "PRROC"))
+cluster_assign(cluster, .aupr = .aupr)
+cluster_assign(cluster, aupr = aupr)
 
 df_perf = df %>% 
-  group_by(Method, cluster_id, libScaleFactor, N) %>%
-  # filter(!is.na(FDR)) %>%
-  summarize(aupr(b.true, -log10(P.Value)))
+  select(Method, cluster_id, libScaleFactor, N, b.true, P.Value) %>%
+  group_by(Method, cluster_id, libScaleFactor, N) |>
+  partition(cluster) %>%
+  summarize(aupr(b.true, -log10(P.Value), R=25)) |>
+  collect()
+rm(cluster)
 
 # df_perf %>%
 #   ggplot(aes(libScaleFactor, AUPR, fill=Method)) +
@@ -599,6 +617,12 @@ breaks <- df %>%
           log10 %>%
           quantile(probs = seq(0, 1, by = 1/10), na.rm = TRUE)
 
+# Parallel
+cluster <- new_cluster(12)
+cluster_library(cluster, c("dplyr", "boot", "PRROC"))
+cluster_assign(cluster, .aupr = .aupr)
+cluster_assign(cluster, aupr = aupr)
+
 df_aupr <- df %>% 
   filter(!is.na(mu)) %>%
   mutate(bin = cut(log10(mu), breaks=breaks) %>%
@@ -606,8 +630,9 @@ df_aupr <- df %>%
     as.factor) %>%
   filter(!is.na(bin)) %>%
   group_by(N, Method, cluster_id, bin, libScaleFactor) %>%
-  # filter(!is.na(FDR)) %>%
-  summarize(aupr(b.true, -log10(P.Value)), n = n()) 
+  summarize(aupr(b.true, -log10(P.Value), R=25), n = n()) %>%
+  collect()
+rm(cluster)
 
 df_aupr %>%
   ggplot(aes(bin, AUPR, fill=Method)) +
@@ -620,6 +645,18 @@ df_aupr %>%
     scale_fill_manual(values = colorMethods) +
     facet_grid( N ~ cluster_id ) +
     xlab("Count magnitude bin")
+
+df_aupr %>%
+  ggplot(aes(as.numeric(bin), AUPR, color=Method)) +    
+    geom_line(linewidth=2) +
+    scale_color_manual(values = colorMethods) +
+    thm +
+    coord_cartesian(expand=FALSE, ylim=c(0,1)) +
+    geom_hline(yintercept = 0.1, linetype="dashed", color="grey30", linewidth=1) +
+    scale_fill_manual(values = colorMethods) +
+    facet_grid( N ~ cluster_id ) +
+    xlab("Count magnitude bin") +
+    scale_x_continuous(breaks=seq(10)) 
 ```
 
 ```{r aupr.fraction}
@@ -660,6 +697,18 @@ df_aupr %>%
     scale_fill_manual(values = colorMethods) +
     facet_grid( N ~ cluster_id ) +
     xlab("Count magnitude bin")
+
+df_aupr %>%
+  ggplot(aes(as.numeric(bin), F1.max, color=Method)) +    
+    geom_line(linewidth=2) +
+    scale_color_manual(values = colorMethods) +
+    thm +
+    coord_cartesian(expand=FALSE, ylim=c(0,1)) +
+    geom_hline(yintercept = 0.1, linetype="dashed", color="grey30", linewidth=1) +
+    scale_fill_manual(values = colorMethods) +
+    facet_grid( N ~ cluster_id ) +
+    xlab("Count magnitude bin") +
+    scale_x_continuous(breaks=seq(10))
 ```
 
 
