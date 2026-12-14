@@ -235,7 +235,7 @@ run_analysis <- function( sce.sim, formula, coefTest, cluster_id, sample_id = as
   # lucida 
   if( "lucida" %in% methods ){
     df.time[["lucida"]] <- system.time({
-    fit.lucida <- lucida(sce.sim, formula, cluster_id, nthreads = nthreads, verbose=FALSE)
+    fit.lucida <- lucida(sce.sim, formula, cluster_id, nthreads = nthreads, nreaders = floor(nthreads/2), verbose=FALSE)
     })
 
     # merge with expression magnitude information
