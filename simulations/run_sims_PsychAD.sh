@@ -31,7 +31,7 @@ sce$subclass = droplevels(sce$subclass)
 
 CTs = c("EN_L6_CT", "IN_SST", "Astro", "Oligo")
 
-n_donors_array = c(4, 6, 8, 10, 12, 16, 20, 25, 40, 50, 60, 100, 250, 400, 500, 750, 1000)
+n_donors_array = c(4, 6, 8, 10, 12, 16, 20, 25, 40, 50, 60, 80, 100, 250, 400, 500, 750, 1000)
 
 res = mclapply(n_donors_array, function(n_donors){
 
@@ -83,7 +83,7 @@ DIR=/hpc/users/hoffmg01/work/lucida_analysis/simulations/
 # testing
 NREPS=25
 # NSAMPLES="250 500 750 1000" 
-NSAMPLES="25 40 60 100" # 250"   500" 750 1000" 
+NSAMPLES="20 40 60 80 100" # 250"   500" 750 1000" 
 NMAX=1000
 LSF="1" # libScaleFactors
 # LOGFC=0.07 # large N
@@ -274,7 +274,7 @@ done
 done
 done
 
-less jobs/script_25_1_7_dreamlet.sh
+# less jobs/script_25_1_7_dreamlet.sh
 
 # rm -f logs/*
 # rm -f res_sim_*
@@ -317,9 +317,9 @@ comm -23 <(ls jobs/ | sed 's/^script_\(.*\)\.sh$/\1/' | sort) <(ls *time.parquet
 # Performance plots
 ###################
 
-ml pandoc magick
+ml pandoc
 DIR=/sc/arion/work/hoffmg01/lucida_analysis/simulations
-cd /sc/arion/scratch/hoffmg01/sims/PsychAD/constant/25_60_100_0/
+cd /sc/arion/scratch/hoffmg01/sims/PsychAD/constant/25_40_60_100_.2/
 \cp -f $DIR/plot_results_PsychAD.Rmd .
 
 
