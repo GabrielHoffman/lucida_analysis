@@ -262,25 +262,26 @@ plot_grid(
 target = df %>%
         filter(b.true != 0) %>%
         pull(b.true) %>%
-        head(1)
+        head(1) %>%
+        abs
+
 
 if( length(target) > 0){
   ylim = quantile(df$logFC, c(.02, .98))
   df %>%
     filter(libScaleFactor == "1") %>%
     droplevels %>%
-    mutate(x = c("Zero", target)[(b.true!=0)+1]) %>%
-    mutate(x = factor(x, c("Zero", target))) %>%
-    ggplot(aes(x, logFC, fill=Method)) +
-      geom_boxplot(outlier.shape = NA) +
+    ggplot(aes(factor(b.true), logFC, fill=Method)) +
+      geom_boxplot(outliers = FALSE) +
       thm +
       theme(legend.position = "none") +
       facet_wrap(~cluster_id) +
       scale_fill_manual(values = colorMethods) + 
       xlab("True beta value") +
       ylab("Estimated logFC") +
-      geom_segment(aes(x = .7, y = 0, xend = 1.5, yend = 0), color = "grey60", linewidth = 1, linetype="dashed") +
-      geom_segment(aes(x = 1.6, y = target, xend = 2.3, yend = target), color = "grey60", linewidth = 1, linetype="dashed") +
+      geom_segment(aes(x = .6, y = -target, xend = 1.4, yend = -target), color = "grey60", linewidth = 1, linetype="dashed") +
+      geom_segment(aes(x = 1.6, y = 0, xend = 2.4, yend = 0), color = "grey60", linewidth = 1, linetype="dashed") +
+      geom_segment(aes(x = 2.6, y = target, xend = 3.4, yend = target), color = "grey60", linewidth = 1, linetype="dashed") +
       coord_cartesian(ylim=ylim) +
       facet_grid(N ~ cluster_id) 
 }
