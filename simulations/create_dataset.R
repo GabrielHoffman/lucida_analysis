@@ -22,7 +22,8 @@ suppressPackageStartupMessages({
 library(lucida)
 library(SingleCellExperiment)
 library(tidyverse)
-library(anndataR)
+# library(anndataR)
+library(zellkonverter)
 library(RhpcBLASctl)
 })
 
@@ -67,7 +68,8 @@ for( CT in names(fit) ){
     target = "Dx", 
     logFC = opt$logFC, 
     pDE = opt$pDE, 
-    libScaleFactor = opt$libScaleFactor)
+    libScaleFactor = opt$libScaleFactor,
+    nthreads = 1)
 
   # save simulation parameters
   metadata(sce.sim)$params$seed <- opt$seed
@@ -91,7 +93,8 @@ for( CT in names(fit) ){
 
   # write to file
   out <- gsub(".h5ad$", paste0("_", CT, ".h5ad"), opt$output)
-  write_h5ad(sce.sim, out, mode="w", compression="none")
+  # write_h5ad(sce.sim, out, mode="w", compression="none")
+  writeH5AD(sce.sim, out)
 }
 
 
