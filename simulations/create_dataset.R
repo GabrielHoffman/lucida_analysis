@@ -24,6 +24,7 @@ library(SingleCellExperiment)
 library(tidyverse)
 # library(anndataR)
 library(zellkonverter)
+library(DelayedArray)
 library(RhpcBLASctl)
 })
 
@@ -72,6 +73,8 @@ for( CT in names(fit) ){
     nthreads = 1,
     verbose = TRUE)
 
+  counts(sce.sim) <- DelayedArray(counts(sce.sim))
+
   # save simulation parameters
   metadata(sce.sim)$params$seed <- opt$seed
   metadata(sce.sim)$params$nDonor <- nlevels(colData(sce.sim)[,opt$subject])
@@ -92,10 +95,23 @@ for( CT in names(fit) ){
     gsub("sim_", "metadata_", .)
   saveRDS(metadata(sce.sim), out)
 
-  # write to file
-  out <- gsub(".h5ad$", paste0("_", CT, ".h5ad"), opt$output)
+  # # write to file
+  # out <- gsub(".h5ad$", paste0("_", CT, ".h5ad"), opt$output)
   # write_h5ad(sce.sim, out, mode="w", compression="none")
-  writeH5AD(sce.sim, out)
+
+  # writeH5AD(sce.sim, out)
+
+  # write in 2 chunks
+  ###################
+
+  # so echo batch cntains < 2^31 non-zeros
+  i = seq(1, ncol(sce.sim), length.out=3)
+
+  out <- gsub(".h5ad$", paste0("_", CT, "_batch1.h5ad"), opt$output)
+  write_h5ad(sce.sim[,seq(i[1], i[2])], out, mode="w", compression="none")
+
+  out <- gsub(".h5ad$", paste0("_", CT, "_batch2.h5ad"), opt$output)
+  write_h5ad(sce.sim[,seq(i[2], i[3])], out, mode="w", compression="none")
 }
 
 
