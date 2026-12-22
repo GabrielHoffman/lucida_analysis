@@ -111,7 +111,7 @@ for( CT in names(fit) ){
   write_h5ad(sce.sim[,seq(i[1], i[2])], out, mode="w", compression="none")
 
   out <- gsub(".h5ad$", paste0("_", CT, "_batch2.h5ad"), opt$output)
-  write_h5ad(sce.sim[,seq(i[2], i[3])], out, mode="w", compression="none")
+  write_h5ad(sce.sim[,seq(i[2]+1, i[3])], out, mode="w", compression="none")
 }
 
 
