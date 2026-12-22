@@ -289,7 +289,7 @@ if( length(target) > 0){
 
 ```{r coef2}
 rMSE = function(x,y){
-  sqrt(mean((x-y)^2, trim = 1e-5))
+  sqrt(mean((x-y)^2, trim = 1e-4))
 }
 
 fig.logFC.rMSE = df %>% 
@@ -411,9 +411,8 @@ fig.sigSqg.rMSE = df %>%
     ylab("rMSE of sigSq_g") +
     scale_fill_manual(values = colorMethods) +
     facet_grid( ~ cluster_id) +
-    xlab("Sample size")
+    xlab("Sample size") 
 ```
-
 
 ```{r sigSqg.trend, fig.height=12, fig.width=12}
 df %>%
