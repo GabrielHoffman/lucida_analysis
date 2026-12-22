@@ -289,7 +289,7 @@ if( length(target) > 0){
 
 ```{r coef2}
 rMSE = function(x,y){
-  sqrt(mean((x-y)^2, trim = 1e-4))
+  sqrt(mean((x-y)^2, trim = 1e-5))
 }
 
 fig.logFC.rMSE = df %>% 
