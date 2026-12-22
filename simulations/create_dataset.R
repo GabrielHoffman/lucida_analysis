@@ -69,7 +69,8 @@ for( CT in names(fit) ){
     logFC = opt$logFC, 
     pDE = opt$pDE, 
     libScaleFactor = opt$libScaleFactor,
-    nthreads = 1)
+    nthreads = 1,
+    verbose = TRUE)
 
   # save simulation parameters
   metadata(sce.sim)$params$seed <- opt$seed
